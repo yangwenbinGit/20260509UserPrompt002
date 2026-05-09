@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书管理系统</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-info span {
+            color: #333;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+        .auth-card {
+            max-width: 400px;
+            margin: 100px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        .auth-card h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn-block {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .auth-switch a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .message-error {
+            background: #fde8e8;
+            color: #c53030;
+        }
+        .message-success {
+            background: #def7ec;
+            color: #38a169;
+        }
+        .nav-tabs {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .nav-tab {
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+        }
+        .nav-tab:hover {
+            background: #f0f0f0;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .action-buttons .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .badge-overdue {
+            background: #fde8e8;
+            color: #c53030;
+        }
+        .badge-normal {
+            background: #def7ec;
+            color: #38a169;
+        }
+        .badge-admin {
+            background: #e9d8fd;
+            color: #805ad5;
+        }
+        .badge-user {
+            background: #bee3f8;
+            color: #3182ce;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div v-if="!currentUser">
+            <div class="auth-card">
+                <h2>{{ isLogin ? '用户登录' : '用户注册' }}</h2>
+                <div v-if="message" :class="['message', messageType]">{{ message }}</div>
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" v-model="authForm.username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" v-model="authForm.password" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary btn-block" @click="doAuth">
+                    {{ isLogin ? '登录' : '注册' }}
+                </button>
+                <div class="auth-switch">
+                    <a @click="toggleAuth">
+                        {{ isLogin ? '没有账号？立即注册' : '已有账号？立即登录' }}
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div v-else class="container">
+            <div class="header">
+                <div>
+                    <h1>📚 图书管理系统</h1>
+                    <span>欢迎，{{ currentUser.username }}</span>
+                    <span :class="['role-badge', currentUser.role === 'admin' ? 'badge-admin' : 'badge-user']">
+                        {{ currentUser.role === 'admin' ? '管理员' : '普通用户' }}
+                    </span>
+                </div>
+                <div class="user-info">
+                    <button class="btn btn-danger" @click="logout">退出登录</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <div :class="['nav-tab', activeTab === 'books' ? 'active' : '']" @click="activeTab = 'books'; loadBooks()">
+                    📖 图书列表
+                </div>
+                <div :class="['nav-tab', activeTab === 'myborrows' ? 'active' : '']" @click="activeTab = 'myborrows'; loadMyBorrows()">
+                    📋 我的借阅
+                </div>
+                <div :class="['nav-tab', activeTab === 'overdue' ? 'active' : '']" @click="activeTab = 'overdue'; loadOverdue()">
+                    ⚠️ 逾期提醒
+                </div>
+                <div v-if="currentUser.role === 'admin'" :class="['nav-tab', activeTab === 'manage' ? 'active' : '']" @click="activeTab = 'manage'; loadBooks()">
+                    ⚙️ 图书管理
+                </div>
+            </div>
+
+            <div v-if="message" :class="['card', 'message', messageType]" style="padding: 15px 20px; margin-bottom: 20px;">
+                {{ message }}
+            </div>
+
+            <div v-if="activeTab === 'books'" class="card">
+                <h3>📖 图书列表</h3>
+                <div class="search-bar">
+                    <input type="text" v-model="searchKeyword" placeholder="输入书名或作者搜索..." @keyup.enter="loadBooks()">
+                    <button class="btn btn-primary" @click="loadBooks()">搜索</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>ISBN</th>
+                                <th>库存</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="book in books" :key="book.id">
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.isbn }}</td>
+                                <td>{{ book.stock }}</td>
+                                <td>
+                                    <button class="btn btn-success" @click="borrowBook(book)">
+                                        借阅
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-if="books.length === 0" class="empty-state">暂无图书</div>
+            </div>
+
+            <div v-if="activeTab === 'myborrows'" class="card">
+                <h3>📋 {{ currentUser.role === 'admin' ? '所有借阅记录' : '我的借阅记录' }}</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th v-if="currentUser.role === 'admin'">借阅人</th>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>借阅日期</th>
+                                <th>归还日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="record in myBorrows" :key="record.id">
+                                <td v-if="currentUser.role === 'admin'">{{ record.username }}</td>
+                                <td>{{ record.title }}</td>
+                                <td>{{ record.author }}</td>
+                                <td>{{ record.borrow_date }}</td>
+                                <td>{{ record.return_date || '-' }}</td>
+                                <td>
+                                    <span v-if="record.return_date" class="badge badge-normal">已归还</span>
+                                    <span v-else :class="['badge', record.is_overdue ? 'badge-overdue' : 'badge-normal']">
+                                        {{ record.is_overdue ? '已逾期 (' + record.overdue_days + '天)' : '借阅中' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button v-if="!record.return_date && (currentUser.role === 'admin' || currentUser.id === record.user_id)" class="btn btn-warning" @click="returnBook(record)">
+                                        归还
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-if="myBorrows.length === 0" class="empty-state">暂无借阅记录</div>
+            </div>
+
+            <div v-if="activeTab === 'overdue'" class="card">
+                <h3>⚠️ 逾期提醒</h3>
+                <div v-if="currentUser.role !== 'admin'" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>借阅日期</th>
+                                <th>逾期天数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="record in myOverdue" :key="record.id">
+                                <td>{{ record.title }}</td>
+                                <td>{{ record.author }}</td>
+                                <td>{{ record.borrow_date }}</td>
+                                <td>
+                                    <span class="badge badge-overdue">{{ record.overdue_days }}天</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-else class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>借阅人</th>
+                                <th>借阅日期</th>
+                                <th>逾期天数</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="record in allOverdue" :key="record.id">
+                                <td>{{ record.title }}</td>
+                                <td>{{ record.author }}</td>
+                                <td>{{ record.username }}</td>
+                                <td>{{ record.borrow_date }}</td>
+                                <td>
+                                    <span class="badge badge-overdue">{{ record.overdue_days }}天</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-if="(currentUser.role === 'admin' && allOverdue.length === 0) || (currentUser.role !== 'admin' && myOverdue.length === 0)" class="empty-state">
+                    暂无逾期图书
+                </div>
+            </div>
+
+            <div v-if="activeTab === 'manage' && currentUser.role === 'admin'" class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3>⚙️ 图书管理</h3>
+                    <button class="btn btn-primary" @click="openAddModal()">+ 添加图书</button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" v-model="searchKeyword" placeholder="输入书名或作者搜索..." @keyup.enter="loadBooks()">
+                    <button class="btn btn-primary" @click="loadBooks()">搜索</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>书名</th>
+                                <th>作者</th>
+                                <th>ISBN</th>
+                                <th>库存</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="book in books" :key="book.id">
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.isbn }}</td>
+                                <td>{{ book.stock }}</td>
+                                <td class="action-buttons">
+                                    <button class="btn btn-primary" @click="openEditModal(book)">编辑</button>
+                                    <button class="btn btn-danger" @click="deleteBook(book)">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-if="books.length === 0" class="empty-state">暂无图书</div>
+            </div>
+        </div>
+
+        <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
+            <div class="modal">
+                <h3>{{ isEdit ? '编辑图书' : '添加图书' }}</h3>
+                <div v-if="message" :class="['message', messageType]">{{ message }}</div>
+                <div class="form-group">
+                    <label>书名</label>
+                    <input type="text" v-model="bookForm.title" placeholder="请输入书名">
+                </div>
+                <div class="form-group">
+                    <label>作者</label>
+                    <input type="text" v-model="bookForm.author" placeholder="请输入作者">
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" v-model="bookForm.isbn" placeholder="请输入ISBN">
+                </div>
+                <div class="form-group">
+                    <label>库存数量</label>
+                    <input type="number" v-model.number="bookForm.stock" placeholder="请输入库存数量">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" @click="closeModal">取消</button>
+                    <button class="btn btn-primary" @click="saveBook">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        
+        const API_BASE = '/api';
+
+        createApp({
+            data() {
+                return {
+                    currentUser: null,
+                    isLogin: true,
+                    authForm: {
+                        username: '',
+                        password: ''
+                    },
+                    message: '',
+                    messageType: '',
+                    activeTab: 'books',
+                    searchKeyword: '',
+                    books: [],
+                    myBorrows: [],
+                    allOverdue: [],
+                    showModal: false,
+                    isEdit: false,
+                    bookForm: {
+                        id: null,
+                        title: '',
+                        author: '',
+                        isbn: '',
+                        stock: 0
+                    }
+                };
+            },
+            computed: {
+                myOverdue() {
+                    return this.myBorrows.filter(r => r.is_overdue && !r.return_date);
+                }
+            },
+            mounted() {
+                this.checkLogin();
+            },
+            methods: {
+                async checkLogin() {
+                    try {
+                        const response = await fetch(API_BASE + '/me', {
+                            credentials: 'include'
+                        });
+                        if (response.ok) {
+                            this.currentUser = await response.json();
+                            this.loadBooks();
+                        }
+                    } catch (e) {
+                        console.log('未登录');
+                    }
+                },
+                showMessage(msg, type = 'error') {
+                    this.message = msg;
+                    this.messageType = type === 'error' ? 'message-error' : 'message-success';
+                    setTimeout(() => {
+                        this.message = '';
+                    }, 3000);
+                },
+                toggleAuth() {
+                    this.isLogin = !this.isLogin;
+                    this.message = '';
+                },
+                async doAuth() {
+                    const url = this.isLogin ? '/login' : '/register';
+                    try {
+                        const response = await fetch(API_BASE + url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(this.authForm),
+                            credentials: 'include'
+                        });
+                        const data = await response.json();
+                        
+                        if (!response.ok) {
+                            this.showMessage(data.error || '操作失败');
+                            return;
+                        }
+                        
+                        if (this.isLogin) {
+                            this.currentUser = data;
+                            this.showMessage('登录成功', 'success');
+                            this.loadBooks();
+                        } else {
+                            this.showMessage('注册成功，请登录', 'success');
+                            this.isLogin = true;
+                        }
+                        this.authForm = { username: '', password: '' };
+                    } catch (e) {
+                        this.showMessage('网络错误');
+                    }
+                },
+                async logout() {
+                    try {
+                        await fetch(API_BASE + '/logout', {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+                        this.currentUser = null;
+                        this.isLogin = true;
+                    } catch (e) {
+                        console.log(e);
+                    }
+                },
+                async loadBooks() {
+                    try {
+                        let url = API_BASE + '/books';
+                        if (this.searchKeyword) {
+                            url += '?keyword=' + encodeURIComponent(this.searchKeyword);
+                        }
+                        const response = await fetch(url, {
+                            credentials: 'include'
+                        });
+                        if (response.ok) {
+                            this.books = await response.json();
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                },
+                async loadMyBorrows() {
+                    try {
+                        const response = await fetch(API_BASE + '/my-borrows', {
+                            credentials: 'include'
+                        });
+                        if (response.ok) {
+                            this.myBorrows = await response.json();
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                },
+                async loadOverdue() {
+                    try {
+                        if (this.currentUser.role === 'admin') {
+                            const response = await fetch(API_BASE + '/overdue', {
+                                credentials: 'include'
+                            });
+                            if (response.ok) {
+                                this.allOverdue = await response.json();
+                            }
+                        } else {
+                            await this.loadMyBorrows();
+                        }
+                    } catch (e) {
+                        console.log(e);
+                    }
+                },
+                async borrowBook(book) {
+                    try {
+                        const response = await fetch(API_BASE + '/borrow/' + book.id, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+                        const data = await response.json();
+                        if (response.ok) {
+                            this.showMessage('借阅成功', 'success');
+                            this.loadBooks();
+                        } else {
+                            this.showMessage(data.error || '借阅失败');
+                        }
+                    } catch (e) {
+                        this.showMessage('网络错误');
+                    }
+                },
+                async returnBook(record) {
+                    try {
+                        const response = await fetch(API_BASE + '/return/' + record.id, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+                        const data = await response.json();
+                        if (response.ok) {
+                            this.showMessage('归还成功', 'success');
+                            this.loadMyBorrows();
+                        } else {
+                            this.showMessage(data.error || '归还失败');
+                        }
+                    } catch (e) {
+                        this.showMessage('网络错误');
+                    }
+                },
+                openAddModal() {
+                    this.isEdit = false;
+                    this.bookForm = { id: null, title: '', author: '', isbn: '', stock: 0 };
+                    this.showModal = true;
+                    this.message = '';
+                },
+                openEditModal(book) {
+                    this.isEdit = true;
+                    this.bookForm = { ...book };
+                    this.showModal = true;
+                    this.message = '';
+                },
+                closeModal() {
+                    this.showModal = false;
+                    this.message = '';
+                },
+                async saveBook() {
+                    try {
+                        let url = API_BASE + '/books';
+                        let method = 'POST';
+                        
+                        if (this.isEdit) {
+                            url += '/' + this.bookForm.id;
+                            method = 'PUT';
+                        }
+                        
+                        const response = await fetch(url, {
+                            method: method,
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(this.bookForm),
+                            credentials: 'include'
+                        });
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            this.showMessage(this.isEdit ? '更新成功' : '添加成功', 'success');
+                            this.closeModal();
+                            this.loadBooks();
+                        } else {
+                            this.showMessage(data.error || '操作失败');
+                        }
+                    } catch (e) {
+                        this.showMessage('网络错误');
+                    }
+                },
+                async deleteBook(book) {
+                    if (!confirm('确定要删除该图书吗？')) return;
+                    
+                    try {
+                        const response = await fetch(API_BASE + '/books/' + book.id, {
+                            method: 'DELETE',
+                            credentials: 'include'
+                        });
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            this.showMessage('删除成功', 'success');
+                            this.loadBooks();
+                        } else {
+                            this.showMessage(data.error || '删除失败');
+                        }
+                    } catch (e) {
+                        this.showMessage('网络错误');
+                    }
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
